@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored) for npm run dev and the tests. Never commit .dev.vars.
+# A long random value, for example from: node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+# Use a different value for the deployed Worker (cf workers secrets update BETTER_AUTH_SECRET).
+BETTER_AUTH_SECRET=replace-with-a-long-random-value
