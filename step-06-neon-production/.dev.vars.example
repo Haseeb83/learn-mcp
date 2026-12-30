@@ -1,0 +1,10 @@
+# Copy to .dev.vars (git-ignored) for npm run dev, the scripts and the tests. Never commit .dev.vars.
+# A long random value, for example from: node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-value
+# The OWNER's pooled connection string for your step-06-dev branch: migrations and scripts only.
+DATABASE_URL=postgresql://neondb_owner:password@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require
+# stockroom_connector on step-06-dev, for npm run dev (Hyperdrive's local connection).
+# Written by: node --env-file=.dev.vars scripts/connector-password.mjs --dev-vars
+DEV_CONNECTOR_URL=postgresql://stockroom_connector:password@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require
+# The OWNER's pooled connection string for a Neon branch the tests own. npm test wipes and rebuilds it.
+TEST_DATABASE_URL=postgresql://neondb_owner:password@ep-example2-pooler.region.aws.neon.tech/neondb?sslmode=require

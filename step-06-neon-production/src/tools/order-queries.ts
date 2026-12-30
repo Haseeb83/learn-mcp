@@ -1,0 +1,108 @@
+// The fixed SQL behind list_orders, get_sales_summary and create_order. Every
+// query names the company itself ($1 = org_id) even though row-level security
+// already limits each transaction to one company: the filter is what the query
+// means, and RLS is the net under it. test/query-check.test.ts runs each read
+// query with and without RLS to prove the filter is there.
+//
+// Optional filters are written as ($n::type is null or ...), so each query is
+// one fixed string whatever the model asks for.
+
+const REVENUE = "round(sum(i.quantity * i.unit_price), 2)::float8";
+
+// $1 company, $2 from date, $3 to date, $4 customer name or email, $5 product
+// name, $6 + $7 cursor (the last row's date and order_id), $8 page size + 1.
+// Newest first; the cursor continues after the last row of the previous page.
+export const LIST_ORDERS_SQL = `
+	select o.order_id::text as order_id, o.order_ref, to_char(o.ordered_on, 'YYYY-MM-DD') as ordered_on,
+		cu.name as customer, cu.city, count(*)::int as lines, ${REVENUE} as total
+	from orders o
+	join customers cu on cu.org_id = o.org_id and cu.customer_id = o.customer_id
+	join order_items i on i.org_id = o.org_id and i.order_id = o.order_id
+	where o.org_id = $1
+		and ($2::date is null or o.ordered_on >= $2::date)
+		and ($3::date is null or o.ordered_on <= $3::date)
+		and ($4::text is null or lower(cu.name) = lower($4::text) or lower(cu.email) = lower($4::text))
+		and ($5::text is null or exists (
+			select 1 from order_items fi
+			join products fp on fp.org_id = fi.org_id and fp.product_id = fi.product_id
+			where fi.org_id = o.org_id and fi.order_id = o.order_id and lower(fp.name) = lower($5::text)))
+		and ($6::date is null or (o.ordered_on, o.order_id) < ($6::date, $7::bigint))
+	group by o.order_id, o.order_ref, o.ordered_on, cu.name, cu.city
+	order by o.ordered_on desc, o.order_id desc
+	limit $8`;
+
+// Totals for get_sales_summary. $1 company, $2 from date, $3 to date, $4 rows.
+const RANGE = "o.org_id = $1 and ($2::date is null or o.ordered_on >= $2::date) and ($3::date is null or o.ordered_on <= $3::date)";
+
+export const SUMMARY_SQL = {
+	month: `select to_char(date_trunc('month', o.ordered_on), 'YYYY-MM') as month,
+			count(distinct o.order_id)::int as orders, sum(i.quantity)::int as units, ${REVENUE} as revenue
+		from orders o
+		join order_items i on i.org_id = o.org_id and i.order_id = o.order_id
+		where ${RANGE}
+		group by 1 order by 1 limit $4`,
+	product: `select p.name as product, c.name as category,
+			count(distinct o.order_id)::int as orders, sum(i.quantity)::int as units, ${REVENUE} as revenue
+		from orders o
+		join order_items i on i.org_id = o.org_id and i.order_id = o.order_id
+		join products p on p.org_id = i.org_id and p.product_id = i.product_id
+		join categories c on c.org_id = p.org_id and c.category_id = p.category_id
+		where ${RANGE}
+		group by p.product_id, p.name, c.name order by revenue desc, product limit $4`,
+	customer: `select cu.name as customer, cu.city,
+			count(distinct o.order_id)::int as orders, sum(i.quantity)::int as units, ${REVENUE} as revenue
+		from orders o
+		join order_items i on i.org_id = o.org_id and i.order_id = o.order_id
+		join customers cu on cu.org_id = o.org_id and cu.customer_id = o.customer_id
+		where ${RANGE}
+		group by cu.customer_id, cu.name, cu.city order by revenue desc, customer limit $4`,
+} as const;
+
+// The whole range in one row. $1 company, $2 from date, $3 to date.
+export const SUMMARY_TOTALS_SQL = `
+	select count(distinct o.order_id)::int as orders, coalesce(sum(i.quantity), 0)::int as units,
+		coalesce(${REVENUE}, 0)::float8 as revenue
+	from orders o
+	join order_items i on i.org_id = o.org_id and i.order_id = o.order_id
+	where o.org_id = $1 and ($2::date is null or o.ordered_on >= $2::date) and ($3::date is null or o.ordered_on <= $3::date)`;
+
+// create_order, in order, inside one transaction.
+
+// $1 company, $2 customer name or email.
+export const FIND_CUSTOMER_SQL = `
+	select customer_id::text as customer_id, name from customers
+	where org_id = $1 and (lower(name) = lower($2) or lower(email) = lower($2))
+	limit 2`;
+
+// $1 company, $2 product names (lowercase). list_price becomes each line's unit_price.
+export const FIND_PRODUCTS_SQL = `
+	select product_id::text as product_id, name, list_price::float8 as list_price from products
+	where org_id = $1 and lower(name) = any($2::text[])`;
+
+// One order at a time per company while the next number is worked out, so two
+// orders created at the same moment can't get the same reference. The lock is
+// released when the transaction ends. $1 company.
+export const LOCK_ORDER_NUMBERS_SQL = "select pg_advisory_xact_lock(hashtextextended('orders:' || $1, 0))";
+
+// The next SO-<year>-<number> for the year of the order. $1 company, $2 order date.
+export const NEXT_ORDER_REF_SQL = `
+	with next as (
+		select (coalesce(max(substring(order_ref from '(\\d+)$')::int), 0) + 1)::text as number
+		from orders
+		where org_id = $1 and order_ref like 'SO-' || to_char($2::date, 'YYYY') || '-%'
+	)
+	-- At least four digits (0242), more once a year passes 9999 orders.
+	select 'SO-' || to_char($2::date, 'YYYY') || '-' || lpad(number, greatest(4, length(number)), '0') as order_ref
+	from next`;
+
+// $1 company, $2 order_ref, $3 customer_id, $4 date, $5 the signed-in user.
+export const INSERT_ORDER_SQL = `
+	insert into orders (org_id, order_ref, customer_id, ordered_on, created_by)
+	values ($1, $2, $3::bigint, $4::date, $5)
+	returning order_id::text as order_id`;
+
+// $1 company, $2 order_id, $3 product IDs, $4 quantities (same order), $5 unit prices.
+export const INSERT_ORDER_ITEMS_SQL = `
+	insert into order_items (org_id, order_id, product_id, quantity, unit_price)
+	select $1, $2::bigint, line.product_id, line.quantity, line.unit_price
+	from unnest($3::bigint[], $4::int[], $5::numeric[]) as line (product_id, quantity, unit_price)`;
