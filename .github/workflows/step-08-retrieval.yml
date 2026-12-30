@@ -1,0 +1,33 @@
+# Step 08: measures retrieval on evals/retrieval.json whenever the step changes,
+# with the deterministic test embedder (no network, no secrets, no database),
+# and fails if found-in-top-three or abstentions drop below evals/baseline.json.
+name: step-08 retrieval
+
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+      - ".github/workflows/step-08-retrieval.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The eval imports the step's TypeScript directly (Node strips the types)
+      # and needs no install scripts.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run eval:retrieval -- --embedder test --check
