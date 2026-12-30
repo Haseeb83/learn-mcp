@@ -1,0 +1,48 @@
+{
+	"name": "learn-mcp-step-07",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "cf dev",
+		"build": "cf build",
+		"deploy": "cf deploy",
+		"test": "vitest run",
+		"typecheck": "cf workers types && tsc",
+		"auth:generate": "auth generate --config src/auth/auth.cli.ts --yes --output .cloudflare/better-auth-schema.sql",
+		"db:migrate": "node --env-file=.dev.vars scripts/migrate-all.mjs",
+		"db:seed": "node --env-file=.dev.vars scripts/seed.mjs",
+		"db:anomalies": "node --env-file=.dev.vars scripts/anomalies.mjs",
+		"db:set-tier": "node --env-file=.dev.vars scripts/set-tier.mjs",
+		"auth:verify-email": "node scripts/verify-email.mjs"
+	},
+	"dependencies": {
+		"@better-auth/cimd": "1.7.32",
+		"@better-auth/core": "1.7.32",
+		"@better-auth/mcp": "1.7.32",
+		"@better-auth/oauth-provider": "1.7.32",
+		"@modelcontextprotocol/server": "2.4.0",
+		"agents": "0.36.0",
+		"better-auth": "1.7.32",
+		"better-call": "1.4.6",
+		"pg": "8.23.1",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "2.0.3",
+		"@cloudflare/vitest-plugin": "1.11.3",
+		"@types/node": "26.6.12",
+		"@types/pg": "8.23.1",
+		"auth": "1.7.32",
+		"cf": "1.1.0",
+		"typescript": "7.0.2",
+		"vite": "8.4.2",
+		"vitest": "5.1.2"
+	},
+	"engines": {
+		"node": "^22.23.0 || ^24.22.0 || ^26.12.0"
+	},
+	"allowScripts": {
+		"workerd@1.20261208.1": true,
+		"esbuild@0.28.2": true
+	}
+}

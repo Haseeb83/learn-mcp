@@ -1,0 +1,41 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import type { TenantContext } from "./tenant.ts";
+import { registerAnswerBusinessQuestion } from "./tools/answer-business-question.ts";
+import { registerCompanyMembers } from "./tools/company-members.ts";
+import { registerCompanySettings } from "./tools/company-settings.ts";
+import { registerCompareDesigns } from "./tools/compare-designs.ts";
+import { registerCreateOrder } from "./tools/create-order.ts";
+import { registerDescribeSchema } from "./tools/describe-schema.ts";
+import { registerGetOrder } from "./tools/get-order.ts";
+import { registerGetSalesSummary } from "./tools/get-sales-summary.ts";
+import { registerListCompanyMembers } from "./tools/list-company-members.ts";
+import { registerListOrders } from "./tools/list-orders.ts";
+
+export type ServerOptions = {
+	// The one tenant context for this request (src/tenant.ts): the verified
+	// user, their company, current role, tier and database. Every tool,
+	// resource and prompt gets it; none takes a company or user ID as input.
+	tenant: TenantContext;
+};
+
+// Called by the handler on every request. Building the server here, not at
+// module level, is what keeps the Worker stateless (book lesson 17.4), and
+// means each server only ever serves one caller.
+export function createServer({ tenant }: ServerOptions): McpServer {
+	const server = new McpServer({ name: "learn-mcp-step-07", version: "1.0.0" });
+	// Sales data, through forTenant: the company's own database (shared or
+	// dedicated), one company per transaction, row-level security underneath.
+	registerListOrders(server, tenant);
+	registerGetOrder(server, tenant);
+	registerGetSalesSummary(server, tenant);
+	registerCreateOrder(server, tenant);
+	registerAnswerBusinessQuestion(server, tenant);
+	registerDescribeSchema(server, tenant);
+	registerCompareDesigns(server, tenant);
+	// The company: settings (Neon, cached in KV) and members (D1). Admin-only
+	// changes check the caller's current role on every call.
+	registerCompanySettings(server, tenant);
+	registerCompanyMembers(server, tenant);
+	registerListCompanyMembers(server, tenant);
+	return server;
+}

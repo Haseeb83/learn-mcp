@@ -11,6 +11,7 @@
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import pg from "pg";
 
@@ -23,7 +24,10 @@ function orgOfEmail(email) {
 	if (!databaseId) throw new Error("Couldn't find the D1 database ID in cloudflare.config.ts.");
 	// Fixed SQL; the email only ever travels as a quoted literal with quotes doubled.
 	const sql = `select m."organizationId" as org from "member" m join "user" u on u.id = m."userId" where u.email = '${email.replace(/'/g, "''")}' order by m."createdAt" limit 1`;
-	const output = execFileSync("npx", ["cf", "d1", "query", databaseId, "--sql", sql], { encoding: "utf8", shell: true });
+	// cf's own entry file runs under Node with no shell in between, so the SQL
+	// (quotes, spaces and all) reaches cf as one argument on Windows too.
+	const cf = fileURLToPath(new URL("../node_modules/cf/bin/cf", import.meta.url));
+	const output = execFileSync(process.execPath, [cf, "d1", "query", databaseId, "--sql", sql], { encoding: "utf8" });
 	const json = JSON.parse(output.slice(output.indexOf("[")));
 	const org = json[0]?.results?.[0]?.org;
 	if (!org) throw new Error(`No user ${email} on the deployed server yet. Sign in from Claude or ChatGPT first.`);
