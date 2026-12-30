@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Widget preview</title>
+<style>
+	body { font: 14px system-ui; margin: 16px; background: #f4f4f5; }
+	body.dark { background: #1f1f22; color: #eee; }
+	iframe { width: 640px; border: 1px solid #ccc; border-radius: 8px; background: white; display: block; margin-top: 8px; }
+	body.dark iframe { background: #2a2a2e; border-color: #444; }
+	#log { font: 12px monospace; white-space: pre-wrap; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div>Preview host: <a href="?widget=orders-table">orders-table</a> · <a href="?widget=sales-chart">sales-chart</a> · <a href="?widget=order-form">order-form</a> · <a href="?widget=orders-table&theme=dark">dark</a></div>
+<div id="log"></div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

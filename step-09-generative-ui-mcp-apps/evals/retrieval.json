@@ -1,0 +1,17 @@
+{
+	"description": "Retrieval questions for search_sales_policy: six per company, five the policies answer and one they don't. Each expects a document and line in the top three, or an abstention. Run with npm run eval:retrieval.",
+	"questions": [
+		{ "company": "company-a", "question": "How much discount can I give a customer without asking my manager?", "expect": { "document": "discounts", "line": 1 } },
+		{ "company": "company-a", "question": "Can a shop send back a packet they've already opened?", "expect": { "document": "returns", "line": 2 } },
+		{ "company": "company-a", "question": "Can a brand new customer buy on credit?", "expect": { "document": "credit-terms", "line": 1 } },
+		{ "company": "company-a", "question": "Is there any discount on cooking oil?", "expect": { "document": "discounts", "line": 5 } },
+		{ "company": "company-a", "question": "What happens if a customer still hasn't paid an invoice two weeks after it was due?", "expect": { "document": "credit-terms", "line": 4 } },
+		{ "company": "company-a", "question": "What's the weather going to be like in Karachi tomorrow?", "expect": "abstain" },
+		{ "company": "company-b", "question": "How much discount can I give a customer without asking my manager?", "expect": { "document": "discounts", "line": 1 } },
+		{ "company": "company-b", "question": "If a customer returns goods, how much of their money do they get back?", "expect": { "document": "returns", "line": 2 } },
+		{ "company": "company-b", "question": "Does a customer have to pay anything before we deliver?", "expect": { "document": "credit-terms", "line": 1 } },
+		{ "company": "company-b", "question": "What happens to a customer whose cheque bounces?", "expect": { "document": "credit-terms", "line": 5 } },
+		{ "company": "company-b", "question": "Can we take back food that's about to expire?", "expect": { "document": "returns", "line": 5 } },
+		{ "company": "company-b", "question": "Who won the cricket match last night?", "expect": "abstain" }
+	]
+}
