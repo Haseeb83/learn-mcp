@@ -1,0 +1,14 @@
+# Copy to .dev.vars (git-ignored) for npm run dev, the scripts and the tests. Never commit .dev.vars.
+# A long random value, for example from: node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
+BETTER_AUTH_SECRET=replace-with-a-long-random-value
+# The OWNER's pooled connection strings for your step-11 branch (Neon's free plan has no room for a separate dev branch from step 10 on): migrations and scripts only.
+DATABASE_URL=postgresql://neondb_owner:password@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require
+DEDICATED_DATABASE_URL_ENTERPRISE=postgresql://neondb_owner:password@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require
+# stockroom_connector on the same databases, for npm run dev (Hyperdrive's local connections).
+# Written by: node --env-file=.dev.vars scripts/connector-password.mjs --dev-vars
+DEV_CONNECTOR_URL=postgresql://stockroom_connector:password@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require
+DEV_CONNECTOR_URL_ENTERPRISE=postgresql://stockroom_connector:password@ep-example-pooler.region.aws.neon.tech/stockroom_enterprise?sslmode=require
+# The OWNER's pooled connection string for the neondb database of a Neon branch the tests own.
+# The tests also use its stockroom_enterprise database. npm test wipes and rebuilds both.
+TEST_DATABASE_URL=postgresql://neondb_owner:password@ep-example2-pooler.region.aws.neon.tech/neondb?sslmode=require
+# No Workers AI token: npm run embed and npm run eval:retrieval use `cf ai run`, with your cf login.
