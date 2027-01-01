@@ -17,7 +17,7 @@ The comparison of isolation models, the decision, every place the server touches
 | D1 `learn-mcp-step-07-auth` | Users, companies, members, invitations, OAuth |
 | KV `learn-mcp-step-07-cache` | Cached company settings, every key `org:<orgId>:…` |
 | Neon `step-07` (from `step-06`) | `neondb`: the shared database, with the `tenants` table. `stockroom_enterprise`: the dedicated database for the enterprise tier. Both have the same migrations |
-| Neon `step-07-dev` | The same two databases, for `npm run dev` |
+| Neon `step-07-dev` | The same two databases, for `npm run dev`. **Deleted** once the step was finished, to stay within Neon's free plan of 10 branches; recreate it from `step-07` (with its `stockroom_enterprise` database) to work on this step again |
 | Hyperdrive `HYPERDRIVE` | The shared database, as `stockroom_connector`, caching off |
 | Hyperdrive `HYPERDRIVE_ENTERPRISE` | The dedicated database, as `stockroom_connector`, caching off |
 

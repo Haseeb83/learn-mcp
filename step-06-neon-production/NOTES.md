@@ -12,7 +12,7 @@ The step 5 sales server, ready for paying customers:
 | | |
 | --- | --- |
 | `step-06` | This step's production branch, made from `step-05`. The deployed Worker reads it through Hyperdrive |
-| `step-06-dev` | A branch of `step-06`. `npm run dev` and `npm run db:migrate` use it |
+| `step-06-dev` | A branch of `step-06`. `npm run dev` and `npm run db:migrate` used it. **Deleted** once the step was finished, to stay within Neon's free plan of 10 branches; recreate it from `step-06` to work on this step again |
 | `test` | Owned by the tests. `npm test` wipes it, migrates it and sets the connector's password on every run |
 | Hyperdrive config | `learn-mcp-step-06`, connecting to `step-06` as `stockroom_connector`, with **query caching off**. The deploy script creates it, because the request holds the role's password |
 

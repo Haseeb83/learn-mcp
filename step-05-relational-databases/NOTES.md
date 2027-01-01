@@ -10,7 +10,7 @@ The step 4 server, now answering questions about a company's sales from a real d
 | --- | --- |
 | Project | `learn-mcp` (`damp-night-28520315`), in my own organization, region `aws-ap-southeast-1` (Singapore), Postgres 18 |
 | `step-05` | This step's branch: the deployed Worker reads it |
-| `step-05-dev` | A branch of `step-05` to try migrations on; `npm run dev` and `npm run db:migrate` use it |
+| `step-05-dev` | A branch of `step-05` to try migrations on; `npm run dev` and `npm run db:migrate` used it. **Deleted** once the step was finished, to stay within Neon's free plan of 10 branches; to work on this step again, recreate it (`npx neonctl branches create --name step-05-dev --parent step-05`) and put its connection string in `.dev.vars` |
 | `test` | Owned by the tests: `npm test` wipes it and applies every migration from scratch on each run |
 
 Each later step gets its own `step-NN` branch from the one before, so a later migration can't break this step while it's graded. All connection strings live only in the git-ignored `.dev.vars`; `.dev.vars.example` shows the names with placeholders.

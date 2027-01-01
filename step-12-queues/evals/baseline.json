@@ -1,0 +1,5 @@
+{
+	"description": "The scores npm run eval:retrieval -- --check must not fall below, per embedder, at the thresholds in src/search-config.ts. Raise them when retrieval improves; never lower them to make a run pass.",
+	"workers-ai": { "foundInTop3": 1, "abstentions": 1 },
+	"test": { "foundInTop3": 0.7, "abstentions": 1 }
+}

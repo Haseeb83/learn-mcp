@@ -1,0 +1,115 @@
+/* Shared widget styles. Colours and fonts come from the host's CSS variables
+   (set by useHostStyles), with fallbacks for hosts that send none, so a widget
+   matches the chat around it in light and dark mode. */
+:root {
+	color-scheme: light dark;
+	--bg: var(--color-background-primary, Canvas);
+	--bg-alt: var(--color-background-secondary, color-mix(in srgb, CanvasText 5%, Canvas));
+	--text: var(--color-text-primary, CanvasText);
+	--muted: var(--color-text-secondary, color-mix(in srgb, CanvasText 60%, Canvas));
+	--border: var(--color-border-primary, color-mix(in srgb, CanvasText 15%, Canvas));
+	--accent: var(--color-ring-primary, #2f6fde);
+	--danger: #c0392b;
+	--ok: #1e8449;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	padding: 12px;
+	background: var(--bg);
+	color: var(--text);
+	font: 14px/1.45 var(--font-sans, system-ui, sans-serif);
+}
+
+h2 {
+	font-size: 15px;
+	margin: 0 0 8px;
+}
+
+.muted {
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.error {
+	color: var(--danger);
+}
+
+.ok {
+	color: var(--ok);
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th,
+td {
+	text-align: left;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--border);
+	vertical-align: top;
+}
+
+th {
+	font-weight: 600;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+td.number,
+th.number {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+button {
+	font: inherit;
+	padding: 6px 12px;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	background: var(--bg-alt);
+	color: var(--text);
+	cursor: pointer;
+}
+
+button.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+select,
+input {
+	font: inherit;
+	padding: 5px 8px;
+	border-radius: 6px;
+	border: 1px solid var(--border);
+	background: var(--bg);
+	color: var(--text);
+}
+
+.row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	flex-wrap: wrap;
+	margin: 8px 0;
+}
