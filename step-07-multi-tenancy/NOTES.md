@@ -1,6 +1,8 @@
 # Step 07 notes
 
-**Live MCP URL:** _not deployed yet_ (will be https://learn-mcp-step-07.haseb842.workers.dev/mcp)
+**Live MCP URL:** https://learn-mcp-step-07.haseb842.workers.dev/mcp (**retired on 2027-01-02**)
+
+> Deployed and tested in ChatGPT on 2027-01-02 (see `chatgpt.png`). The Cloudflare free plan allows 10 Hyperdrive configs, and steps 06 to 12 need 13, so this step's Hyperdrive configs were deleted after testing to make room for steps 08 and 09. The Worker is still deployed but can no longer reach its database. The code, tests and tag are unchanged, and it can be brought back with `node deploy/deploy-steps.mjs 07` once a config is free.
 
 The step 6 sales server, made multi-tenant by design:
 - one tenant context per request;
