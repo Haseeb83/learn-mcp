@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => ({
 			// The enterprise tier: a dedicated Neon database (stockroom_enterprise on the
 			// step-08 branch) for companies whose tenants row names this binding.
 			HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({
-				id: "00000000000000000000000000000001",
+				id: "42cab1ba84a447d49457d46ad05b8a39",
 				dev: {
 					connectionString: mode === "test" ? process.env.TEST_CONNECTOR_URL_ENTERPRISE : process.env.DEV_CONNECTOR_URL_ENTERPRISE,
 				},
