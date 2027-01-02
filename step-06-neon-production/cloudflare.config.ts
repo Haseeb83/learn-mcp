@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => ({
 			// off. The ID is filled in by the deploy script once the config exists
 			// (creating it needs the role's password, so I run that myself).
 			HYPERDRIVE: bindings.hyperdrive({
-				id: "00000000000000000000000000000000",
+				id: "0af07be98f40427ba79212037a3b004f",
 				dev: {
 					connectionString: mode === "test" ? process.env.TEST_CONNECTOR_URL : process.env.DEV_CONNECTOR_URL,
 				},

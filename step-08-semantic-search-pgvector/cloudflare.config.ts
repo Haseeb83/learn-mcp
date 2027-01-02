@@ -46,7 +46,7 @@ export default defineConfig(({ mode }) => ({
 			// The IDs are filled in by the deploy script once the configs exist
 			// (creating them needs the role's password, so I run that myself).
 			HYPERDRIVE: bindings.hyperdrive({
-				id: "00000000000000000000000000000000",
+				id: "ab5ba08bc0674fdf96239e1ac64eb77e",
 				dev: { connectionString: mode === "test" ? process.env.TEST_CONNECTOR_URL : process.env.DEV_CONNECTOR_URL },
 			}),
 			// The enterprise tier: a dedicated Neon database (stockroom_enterprise on the

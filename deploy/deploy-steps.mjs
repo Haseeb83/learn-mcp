@@ -54,6 +54,18 @@ function cf(dir, args, env = process.env) {
 	return execFileSync(process.execPath, [join(ROOT, dir, "node_modules", "cf", "bin", "cf"), ...args], { cwd: join(ROOT, dir), encoding: "utf8", env, stdio: ["ignore", "pipe", "pipe"] });
 }
 
+// The same, for a command whose arguments hold a password: on failure it
+// throws only cf's own message, because Node's error repeats the whole
+// command line, password included.
+function cfQuiet(dir, args) {
+	try {
+		return cf(dir, args);
+	} catch (error) {
+		const message = String(error.stderr ?? "").trim() || `cf ${args.slice(0, 2).join(" ")} failed`;
+		throw new Error(`cf ${args.slice(0, 2).join(" ")} failed:\n${message}`, { cause: null });
+	}
+}
+
 function neonConnectionString(branch, database, { pooled }) {
 	const args = ["--yes", NEONCTL, "connection-string", branch, "--project-id", NEON_PROJECT, "--database-name", database, "--role-name", "neondb_owner"];
 	const url = execFileSync("npx", pooled ? [...args, "--pooled"] : args, { encoding: "utf8", shell: true, stdio: ["ignore", "pipe", "ignore"] }).trim();
@@ -96,21 +108,35 @@ function devConnectorPassword(step) {
 async function createHyperdriveConfigs(name, step) {
 	const configPath = join(ROOT, step.dir, "cloudflare.config.ts");
 	let config = readFileSync(configPath, "utf8");
-	const needed = step.hyperdrive.filter((h) => config.includes(`id: "${PLACEHOLDERS[h.binding]}"`));
+	const idOf = (h) => config.match(new RegExp(`${h.binding}: bindings\\.hyperdrive\\(\\{\\s*id: "([0-9a-f]{32})"`))?.[1];
+	const needed = step.hyperdrive.filter((h) => idOf(h) === PLACEHOLDERS[h.binding]);
 	if (needed.length === 0) return console.log("   Hyperdrive configs already set");
 	// One password for the branch: the role is shared by every database on it.
 	const password =
 		(step.sharesDevBranch && devConnectorPassword(step)) || (await setConnectorPassword(neonConnectionString(step.branch, "neondb", { pooled: true })));
+	// Hyperdrive does its own pooling, so it connects to Neon's direct (non-pooled) host.
+	const bodyFor = (h) => ({
+		name: `learn-mcp-step-${name}${h.suffix}`,
+		origin: {
+			scheme: "postgres",
+			host: new URL(neonConnectionString(step.branch, h.database, { pooled: false })).hostname,
+			port: 5432,
+			database: h.database,
+			user: "stockroom_connector",
+			password,
+		},
+		// Off: a cache that doesn't see app.tenant_id could hand one company's rows to another.
+		caching: { disabled: true },
+	});
+	// A config made by an earlier, interrupted run still has the old password,
+	// which the line above just replaced, so give it the new one.
+	for (const h of step.hyperdrive.filter((h) => !needed.includes(h))) {
+		cfQuiet(step.dir, ["hyperdrive", "edit", idOf(h), "--body", JSON.stringify(bodyFor(h))]);
+		console.log(`   updated Hyperdrive learn-mcp-step-${name}${h.suffix} with the new password`);
+	}
 	for (const h of needed) {
-		// Hyperdrive does its own pooling, so it connects to Neon's direct (non-pooled) host.
-		const direct = new URL(neonConnectionString(step.branch, h.database, { pooled: false }));
-		const body = {
-			name: `learn-mcp-step-${name}${h.suffix}`,
-			origin: { scheme: "postgres", host: direct.hostname, port: 5432, database: h.database, user: "stockroom_connector", password },
-			// Off: a cache that doesn't see app.tenant_id could hand one company's rows to another.
-			caching: { disabled: true },
-		};
-		const output = cf(step.dir, ["hyperdrive", "create", "--body", JSON.stringify(body)]);
+		const body = bodyFor(h);
+		const output = cfQuiet(step.dir, ["hyperdrive", "create", "--body", JSON.stringify(body)]);
 		const created = JSON.parse(output.slice(output.indexOf("{")));
 		const id = created.id ?? created.result?.id;
 		if (!/^[0-9a-f]{32}$/.test(id ?? "")) throw new Error(`Couldn't read the new Hyperdrive config's ID for ${body.name}.`);
