@@ -1,6 +1,6 @@
 # Step 08 notes
 
-**Live MCP URL:** _not deployed yet_ (will be https://learn-mcp-step-08.haseb842.workers.dev/mcp)
+**Live MCP URL:** https://learn-mcp-step-08.haseb842.workers.dev/mcp
 
 **Project defence:** _not recorded yet_ <!-- link to your screen recording (up to five minutes) -->
 

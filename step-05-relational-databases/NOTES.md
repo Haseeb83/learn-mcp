@@ -1,6 +1,6 @@
 # Step 05 notes
 
-**Live MCP URL:** _not deployed yet_ (will be https://learn-mcp-step-05.haseb842.workers.dev/mcp)
+**Live MCP URL:** https://learn-mcp-step-05.haseb842.workers.dev/mcp
 
 The step 4 server, now answering questions about a company's sales from a real database. The business data lives in **Neon Postgres** and is designed in third normal form. Sign-in stays in D1 (`learn-mcp-step-05-auth`). Step 4's KV notes tools are replaced by three read-only sales tools.
 

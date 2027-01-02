@@ -1,6 +1,6 @@
 # Step 11 notes
 
-**Live MCP URL:** _not deployed yet_ (will be https://learn-mcp-step-11.haseb842.workers.dev/mcp)
+**Live MCP URL:** https://learn-mcp-step-11.haseb842.workers.dev/mcp
 
 The step 10 server, now with **per-user state in a Durable Object**:
 - a draft order that a rep builds over several messages and then submits;

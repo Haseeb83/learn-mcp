@@ -1,6 +1,6 @@
 # Step 12 notes
 
-**Live MCP URL:** _not deployed yet_ (will be https://learn-mcp-step-12.haseb842.workers.dev/mcp)
+**Live MCP URL:** https://learn-mcp-step-12.haseb842.workers.dev/mcp
 
 The step 11 server, now with **bulk order imports in the background** through Cloudflare Queues:
 - `bulk_import_orders` checks a CSV, records the import, and queues its rows in batches of 50.

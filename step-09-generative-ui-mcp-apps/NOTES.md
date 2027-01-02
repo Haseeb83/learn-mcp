@@ -1,6 +1,6 @@
 # Step 09 notes
 
-**Live MCP URL:** _not deployed yet_ (will be https://learn-mcp-step-09.haseb842.workers.dev/mcp)
+**Live MCP URL:** https://learn-mcp-step-09.haseb842.workers.dev/mcp
 
 The step 8 server, now with a face. Three React widgets render inside the chat with the company's own data: an **orders table**, a **sales chart** and an **order form**. The model picks whichever fits the request. They use only the standard MCP Apps API (`@modelcontextprotocol/ext-apps`), with nothing Claude- or ChatGPT-specific, so the same widgets run in both.
 
